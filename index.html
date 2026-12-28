@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f5ed" />
+  <title>EliPlan IA · Planificación Parvularia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: light; }
+    body { font-family: "DM Sans", sans-serif; }
+    h1, h2, h3, .display { font-family: "Manrope", sans-serif; }
+    .tab-button[aria-selected="true"] { color: #176e63; background: #e5f1ed; box-shadow: inset 0 -2px #278779; }
+    .focus-ring:focus { outline: 3px solid #a9d5ca; outline-offset: 2px; }
+    @keyframes gentle-pulse { 50% { opacity: .55; transform: scale(.96); } }
+    .loading-dot { animation: gentle-pulse 1s ease-in-out infinite; }
+    .loading-dot:nth-child(2) { animation-delay: .15s; }
+    .loading-dot:nth-child(3) { animation-delay: .3s; }
+    .toast { animation: toast-in .2s ease-out; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      body { background: #fff !important; color: #17211f !important; }
+      body * { visibility: hidden !important; }
+      #printHeader, #printHeader *, #resultado, #resultado * { visibility: visible !important; }
+      #printHeader { display: block !important; position: absolute; top: 0; left: 0; width: 100%; }
+      #resultado { display: block !important; position: absolute; top: 78px; left: 0; width: 100%; border: 0 !important; padding: 0 !important; }
+      #resultado .no-print { display: none !important; }
+      #resultado [data-result-card] { break-inside: avoid; box-shadow: none !important; }
+      #resultado .grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f7f5ed] text-slate-800">
+  <div class="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_rgba(211,232,222,.55),_transparent_42%)]">
+    <header class="border-b border-emerald-900/10 bg-white/80">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-800 text-xl text-white shadow-sm" aria-hidden="true">✿</div>
+          <div>
+            <p class="display text-xl font-extrabold tracking-tight text-emerald-950">EliPlan <span class="text-emerald-700">IA</span></p>
+            <p class="text-xs text-slate-500">Asistente de planificación curricular · Creado para Elizabeth</p>
+          </div>
+        </div>
+        <span class="hidden rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 sm:inline-flex">Hecho para educadoras de Chile</span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 pb-16 pt-7 sm:px-6 sm:pt-10">
+      <section class="mb-7">
+        <p class="mb-2 text-xs font-bold uppercase tracking-[.18em] text-emerald-700">Planificación con intención</p>
+        <h1 class="display max-w-3xl text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">Cada experiencia abre una nueva posibilidad.</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Organiza tus ideas, vincúlalas con las BCEP y prepara experiencias significativas para niñas y niños.</p>
+      </section>
+
+      <nav class="mb-6 flex gap-2 overflow-x-auto rounded-2xl border border-emerald-900/10 bg-white/75 p-1.5 shadow-sm" role="tablist" aria-label="Secciones de EliPlan IA">
+        <button class="tab-button focus-ring whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition" id="tab-planificador" role="tab" aria-selected="true" aria-controls="panel-planificador">✦ Planificador IA</button>
+        <button class="tab-button focus-ring whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition" id="tab-explorador" role="tab" aria-selected="false" aria-controls="panel-explorador">⌕ Explorador BCEP</button>
+        <button class="tab-button focus-ring whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition" id="tab-historial" role="tab" aria-selected="false" aria-controls="panel-historial">▤ Mis Planificaciones <span id="historyCount" class="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">0</span></button>
+        <button class="tab-button focus-ring whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition" id="tab-semanal" role="tab" aria-selected="false" aria-controls="panel-semanal">▦ Planificador semanal</button>
+      </nav>
+
+      <section id="panel-planificador" role="tabpanel" aria-labelledby="tab-planificador">
+        <div class="grid items-start gap-6 lg:grid-cols-[.88fr_1.12fr]">
+          <section class="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(28,79,69,.4)] sm:p-7">
+            <div class="mb-6">
+              <span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">TU IDEA, EN BUENAS MANOS</span>
+              <h2 class="display mt-3 text-2xl font-extrabold text-slate-900">Diseñemos una experiencia</h2>
+              <p class="mt-1 text-sm leading-6 text-slate-500">Cuéntanos qué tienes en mente. La propuesta curricular se puede ajustar a tu grupo.</p>
+            </div>
+
+            <form id="formPlan" class="space-y-5">
+              <div>
+                <label for="nivel" class="mb-1.5 block text-sm font-bold text-slate-700">Nivel educativo</label>
+                <select id="nivel" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm">
+                  <option value="sala_cuna">Sala Cuna</option>
+                  <option value="medio">Nivel Medio</option>
+                  <option value="transicion" selected>Nivel Transición</option>
+                </select>
+              </div>
+              <div>
+                <label for="duracion" class="mb-1.5 block text-sm font-bold text-slate-700">Duración estimada</label>
+                <select id="duracion" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm">
+                  <option>15 minutos</option><option>20 minutos</option><option selected>30 minutos</option><option>45 minutos</option><option>60 minutos</option>
+                </select>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="establecimiento" class="mb-1.5 block text-sm font-bold text-slate-700">Jardín / establecimiento</label>
+                  <input id="establecimiento" type="text" maxlength="160" placeholder="Nombre del establecimiento" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm" />
+                </div>
+                <div>
+                  <label for="educadora" class="mb-1.5 block text-sm font-bold text-slate-700">Educadora</label>
+                  <input id="educadora" type="text" maxlength="120" value="Elizabeth" placeholder="Nombre de la educadora" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm" />
+                </div>
+                <div>
+                  <label for="fecha" class="mb-1.5 block text-sm font-bold text-slate-700">Fecha</label>
+                  <input id="fecha" type="date" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm" />
+                </div>
+                <div>
+                  <label for="numeroNinos" class="mb-1.5 block text-sm font-bold text-slate-700">Número de niños/as</label>
+                  <input id="numeroNinos" type="number" min="0" max="200" placeholder="Ej: 24" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label for="tipoExperiencia" class="mb-1.5 block text-sm font-bold text-slate-700">Tipo de experiencia</label>
+                <select id="tipoExperiencia" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm">
+                  <option>Variable</option><option>Permanente</option><option>Patio</option><option>Juego libre guiado</option>
+                </select>
+              </div>
+              <div>
+                <label for="materiales" class="mb-1.5 block text-sm font-bold text-slate-700">Materiales o recursos <span class="font-normal text-slate-400">(opcional)</span></label>
+                <input id="materiales" type="text" maxlength="500" placeholder="Ej: hojas, témperas, lupas, elementos naturales..." class="focus-ring w-full rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm placeholder:text-slate-400" />
+              </div>
+              <div>
+                <label for="enfoque" class="mb-1.5 block text-sm font-bold text-slate-700">Enfoque o necesidades específicas <span class="font-normal text-slate-400">(opcional)</span></label>
+                <textarea id="enfoque" rows="2" maxlength="1000" placeholder="Ej: apoyos DUA, inclusión, intereses del grupo o apoyos de comunicación..." class="focus-ring w-full resize-y rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm leading-6 placeholder:text-slate-400"></textarea>
+              </div>
+              <div>
+                <label for="actividad" class="mb-1.5 block text-sm font-bold text-slate-700">¿Qué experiencia quieres realizar?</label>
+                <textarea id="actividad" rows="4" maxlength="4000" placeholder="Describe tu idea, los intereses del grupo o el desafío que quieres proponer..." class="focus-ring w-full resize-y rounded-xl border border-slate-200 bg-[#fcfcf9] px-3.5 py-3 text-sm leading-6 placeholder:text-slate-400"></textarea>
+                <p class="mt-1 text-right text-xs text-slate-400"><span id="charCount">0</span>/4000</p>
+              </div>
+              <div>
+                <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">¿Necesitas inspiración? Prueba una idea</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-example="Exploramos hojas, semillas y piedras con lupas en el patio. Las niñas y los niños observan sus formas, comparan texturas y cuentan qué descubrieron." class="example-button rounded-full border border-emerald-100 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">Exploradores del patio</button>
+                  <button type="button" data-example="Leemos un cuento sobre emociones y luego cada niña y niño elige colores y materiales para representar cómo se siente hoy. Compartimos las creaciones en un círculo." class="example-button rounded-full border border-rose-100 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100">Cuento y emociones</button>
+                  <button type="button" data-example="Creamos un circuito de movimiento con cojines, aros y huellas. En pequeños grupos, buscamos distintas maneras de desplazarnos y nos ayudamos a completar el recorrido." class="example-button rounded-full border border-amber-100 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100">Circuito colaborativo</button>
+                </div>
+              </div>
+              <div id="error" role="alert" class="hidden rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"></div>
+              <button id="btnAnalizar" type="submit" class="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-70">
+                <span>Crear mi propuesta curricular</span><span aria-hidden="true">→</span>
+              </button>
+            </form>
+            <div id="loading" class="mt-5 hidden rounded-2xl bg-emerald-50 p-4 text-center" role="status" aria-live="polite">
+              <div class="mb-2 flex justify-center gap-1.5" aria-hidden="true">
+                <span class="loading-dot h-2.5 w-2.5 rounded-full bg-emerald-700"></span><span class="loading-dot h-2.5 w-2.5 rounded-full bg-emerald-700"></span><span class="loading-dot h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+              </div>
+              <p class="text-sm font-bold text-emerald-900">Estamos conectando tu idea con las BCEP</p>
+              <p class="mt-1 text-xs text-emerald-800/70">Un momento, estamos preparando sugerencias para tu nivel.</p>
+            </div>
+          </section>
+
+          <section class="min-w-0">
+            <div id="emptyState" class="flex min-h-[360px] flex-col items-center justify-center rounded-3xl border border-dashed border-emerald-900/20 bg-white/50 px-7 py-12 text-center">
+              <div class="mb-4 grid h-16 w-16 place-items-center rounded-3xl bg-amber-100 text-3xl" aria-hidden="true">🌱</div>
+              <h2 class="display text-xl font-bold text-slate-800">Tu planificación comienza aquí</h2>
+              <p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Completa tu idea y te mostraremos una articulación curricular con indicadores observables.</p>
+              <p class="mt-5 text-xs text-slate-400">Las sugerencias se pueden adaptar a las características de tu grupo.</p>
+            </div>
+
+            <div id="printHeader" class="hidden">
+              <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">EliPlan IA · Educación Parvularia</p>
+              <h1 class="display mt-2 text-2xl font-bold">Ficha de planificación pedagógica</h1>
+              <p id="printMeta" class="mt-1 text-sm text-slate-600"></p>
+              <p id="printActivity" class="mt-3 text-sm leading-6"></p>
+              <hr class="my-4 border-emerald-200" />
+            </div>
+            <section id="resultado" class="hidden space-y-4 rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_14px_40px_-28px_rgba(28,79,69,.4)] sm:p-7" aria-live="polite">
+              <div class="no-print flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">PROPUESTA CURRICULAR</span>
+                  <h2 class="display mt-2 text-xl font-extrabold text-slate-900">Tu ficha de aprendizaje</h2>
+                  <p id="resultMeta" class="mt-1 text-xs text-slate-500"></p>
+                </div>
+                <span class="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">Revisa y adapta a tu grupo</span>
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <article data-result-card class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Ámbito principal</p><p id="resAmbito" data-edit-key="ambito_principal" class="editable-text mt-2 text-sm font-bold leading-5 text-slate-800"></p>
+                </article>
+                <article data-result-card class="rounded-2xl border border-amber-100 bg-amber-50/80 p-4">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Núcleo principal</p><p id="resNucleo" data-edit-key="nucleo_principal" class="editable-text mt-2 text-sm font-bold leading-5 text-slate-800"></p>
+                </article>
+              </div>
+              <article data-result-card class="rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Nombre de la experiencia</p><p id="resNombre" data-edit-key="nombre_experiencia" class="editable-text mt-2 text-base font-bold leading-6 text-slate-800"></p>
+              </article>
+              <article data-result-card class="rounded-2xl border border-teal-100 bg-teal-50/60 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Objetivo de Aprendizaje · OA</p><p id="resOa" data-edit-key="oa_principal" class="editable-text mt-2 text-sm leading-6 text-slate-700"></p>
+              </article>
+              <article data-result-card class="rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-800">Objetivo Transversal · OAT</p><p id="resOat" data-edit-key="oat_transversal" class="editable-text mt-2 text-sm leading-6 text-slate-700"></p>
+              </article>
+              <article data-result-card class="rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-violet-800">Estándar Indicativo · EID</p><p id="resEid" data-edit-key="estandar_eid" class="editable-text mt-2 text-sm leading-6 text-slate-700"></p>
+              </article>
+              <article data-result-card class="rounded-2xl border border-rose-100 bg-rose-50/50 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Indicadores de evaluación sugeridos</p>
+                  <button id="btnCopiar" type="button" class="no-print rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-100">Copiar indicadores</button>
+                </div>
+                <ul id="resIndicadores" class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-5 text-slate-700"></ul>
+              </article>
+              <article data-result-card class="rounded-2xl border border-sky-100 bg-sky-50/60 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Secuencia didáctica</p>
+                <div class="mt-3 space-y-3 text-sm leading-6 text-slate-700">
+                  <p><strong>Inicio · Motivación y conocimientos previos</strong><br /><span id="resInicio" data-edit-key="inicio" class="editable-text"></span></p>
+                  <p><strong>Desarrollo · Acción y mediación</strong><br /><span id="resDesarrollo" data-edit-key="desarrollo" class="editable-text"></span></p>
+                  <p><strong>Cierre · Metacognición</strong><br /><span id="resCierre" data-edit-key="cierre" class="editable-text"></span></p>
+                </div>
+              </article>
+              <article data-result-card class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800">Preguntas mediadoras</p>
+                <ol id="resPreguntas" class="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-5 text-slate-700"></ol>
+              </article>
+              <article data-result-card class="rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-violet-800">Adecuación inclusiva · DUA</p><p id="resDua" data-edit-key="adecuacion_dua" class="editable-text mt-2 text-sm leading-6 text-slate-700"></p>
+              </article>
+              <article data-result-card class="rounded-2xl border border-teal-100 bg-teal-50/40 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-900">Instrumento de evaluación · <span id="resInstrumentoTipo" data-edit-key="instrumento_tipo" class="editable-text"></span></p>
+                  <p class="text-xs font-semibold text-slate-500">Escala: Logrado · En desarrollo · Por lograr</p>
+                </div>
+                <ol id="resLogros" class="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-5 text-slate-700"></ol>
+              </article>
+              <div id="resultActions" class="no-print flex flex-col gap-2 border-t border-slate-100 pt-4 sm:flex-row">
+                <button id="btnGuardar" type="button" class="flex-1 rounded-xl bg-emerald-800 px-3 py-3 text-sm font-bold text-white hover:bg-emerald-900">Guardar en historial</button>
+                <button id="btnEditar" type="button" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">Editar texto</button>
+                <button id="btnGuardarEdicion" type="button" class="hidden flex-1 rounded-xl bg-amber-600 px-3 py-3 text-sm font-bold text-white hover:bg-amber-700">Aplicar edición</button>
+                <button id="btnCancelarEdicion" type="button" class="hidden rounded-xl border border-slate-200 px-3 py-3 text-sm font-bold text-slate-600">Cancelar</button>
+                <button id="btnWord" type="button" class="flex-1 rounded-xl border border-emerald-800 bg-white px-3 py-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">Descargar Word (.docx)</button>
+                <button id="btnExcel" type="button" class="flex-1 rounded-xl border border-teal-700 bg-white px-3 py-3 text-sm font-bold text-teal-900 hover:bg-teal-50">Descargar Excel (.xlsx)</button>
+                <button id="btnImprimir" type="button" class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">Imprimir / Guardar PDF</button>
+              </div>
+              <p id="actionMessage" class="no-print hidden text-sm" role="status"></p>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-explorador" class="hidden" role="tabpanel" aria-labelledby="tab-explorador">
+        <div class="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6 max-w-2xl">
+            <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-900">REFERENTE CURRICULAR</span>
+            <h2 class="display mt-3 text-2xl font-extrabold text-slate-900">Explora las BCEP y los EID</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Busca por palabra, código o descripción. Filtra por nivel y ámbito para encontrar objetivos y estándares.</p>
+          </div>
+          <div class="grid gap-3 md:grid-cols-[1fr_220px_260px]">
+            <label class="sr-only" for="bcepSearch">Buscar en la base curricular</label>
+            <input id="bcepSearch" type="search" placeholder="Buscar: juego, OA 4, convivencia..." class="focus-ring rounded-xl border border-slate-200 bg-[#fcfcf9] px-4 py-3 text-sm" />
+            <label class="sr-only" for="bcepNivel">Filtrar por nivel</label>
+            <select id="bcepNivel" class="focus-ring rounded-xl border border-slate-200 bg-[#fcfcf9] px-3 py-3 text-sm">
+              <option value="todos">Todos los niveles</option><option value="sala_cuna">Sala Cuna</option><option value="medio">Nivel Medio</option><option value="transicion">Nivel Transición</option>
+            </select>
+            <label class="sr-only" for="bcepAmbito">Filtrar por ámbito</label>
+            <select id="bcepAmbito" class="focus-ring rounded-xl border border-slate-200 bg-[#fcfcf9] px-3 py-3 text-sm">
+              <option value="todos">Todos los ámbitos y EID</option><option>Desarrollo Personal y Social</option><option>Comunicación Integral</option><option>Interacción y Comprensión del Entorno</option><option value="eid">Estándares Indicativos (EID)</option>
+            </select>
+          </div>
+          <p id="bcepStatus" class="mt-5 text-sm text-slate-500" role="status">Cargando base curricular…</p>
+          <div id="bcepResults" class="mt-4 grid gap-3 lg:grid-cols-2"></div>
+        </div>
+      </section>
+
+      <section id="panel-historial" class="hidden" role="tabpanel" aria-labelledby="tab-historial">
+        <div class="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6">
+            <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">GUARDADAS EN ESTE DISPOSITIVO</span>
+            <h2 class="display mt-3 text-2xl font-extrabold text-slate-900">Mis planificaciones</h2>
+            <p class="mt-2 text-sm text-slate-500">Tus fichas se guardan localmente en este navegador. Puedes volver a cargarlas o descargarlas cuando quieras.</p>
+          </div>
+          <div id="historyList" class="grid gap-3 lg:grid-cols-2"></div>
+          <div id="historyEmpty" class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-12 text-center">
+            <p class="text-3xl" aria-hidden="true">📒</p><p class="mt-3 font-bold text-slate-700">Aún no tienes planificaciones guardadas</p><p class="mt-1 text-sm text-slate-500">Cuando generes una propuesta, guárdala aquí para tenerla a mano.</p>
+          </div>
+        </div>
+      </section>
+      <section id="panel-semanal" class="hidden" role="tabpanel" aria-labelledby="tab-semanal">
+        <div class="rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div><span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-900">ORGANIZACIÓN SEMANAL</span><h2 class="display mt-3 text-2xl font-extrabold text-slate-900">Planificador semanal</h2><p class="mt-2 text-sm text-slate-500">Asigna planificaciones guardadas a cada día y revisa el equilibrio curricular de la semana.</p></div>
+            <label class="text-sm font-bold text-slate-700" for="weekSelector">Semana <input id="weekSelector" type="week" class="focus-ring mt-1 block rounded-xl border border-slate-200 bg-[#fcfcf9] px-3 py-2 text-sm font-normal" /></label>
+          </div>
+          <div id="weekDays" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"></div>
+          <section class="mt-6 rounded-2xl bg-emerald-50/70 p-4">
+            <h3 class="font-bold text-emerald-950">Resumen de equilibrio curricular</h3>
+            <div id="weekSummary" class="mt-3 flex flex-wrap gap-2 text-sm text-slate-600">Asigna planificaciones para ver los ámbitos y núcleos de la semana.</div>
+          </section>
+        </div>
+      </section>
+      <footer class="mt-9 text-center text-xs leading-5 text-slate-400"><span>EliPlan IA · Educación Parvularia Chile</span><span class="mx-1">·</span><span>Las sugerencias requieren revisión profesional.</span></footer>
+    </main>
+  </div>
+  <div id="toastRegion" class="fixed bottom-5 right-5 z-50 flex max-w-sm flex-col gap-2" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const STORAGE_KEY = "parvuplan-planificaciones-v1";
+    const WEEK_STORAGE_KEY = "parvuplan-semanas-v1";
+    const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+    const nivelLabels = { sala_cuna: "Sala Cuna", medio: "Nivel Medio", transicion: "Nivel Transición" };
+    let currentPlan = null;
+    let editingSnapshot = null;
+    let editingResult = false;
+    let bcepData = null;
+
+    const byId = (id) => document.getElementById(id);
+
+    function switchTab(name) {
+      ["planificador", "explorador", "historial", "semanal"].forEach((tab) => {
+        const selected = tab === name;
+        byId(`tab-${tab}`).setAttribute("aria-selected", String(selected));
+        byId(`panel-${tab}`).classList.toggle("hidden", !selected);
+      });
+      if (name === "explorador") loadBcep();
+      if (name === "historial") renderHistory();
+      if (name === "semanal") renderWeekly();
+    }
+
+    document.querySelectorAll('[role="tab"]').forEach((button) => {
+      button.addEventListener("click", () => switchTab(button.id.replace("tab-", "")));
+    });
+
+    function setActionMessage(message, isError) {
+      const element = byId("actionMessage");
+      element.textContent = message;
+      element.className = `no-print text-sm ${isError ? "text-rose-700" : "text-emerald-800"}`;
+    }
+
+    function showToast(message, isError) {
+      const toast = element("div", `toast rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${isError ? "bg-rose-700" : "bg-emerald-800"}`, message);
+      byId("toastRegion").appendChild(toast);
+      window.setTimeout(() => toast.remove(), 3600);
+    }
+
+    function readHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(parsed)) throw new Error("El historial guardado no tiene un formato válido.");
+        return parsed;
+      } catch (error) {
+        throw new Error(`No se pudo leer el historial del navegador: ${error.message}`);
+      }
+    }
+
+    function normalizePlan(plan) {
+      const result = { ...(plan.planificacion || {}) };
+      const indicators = Array.isArray(result.indicadores_evaluacion) ? result.indicadores_evaluacion : [];
+      result.nombre_experiencia = result.nombre_experiencia || "Experiencia de aprendizaje";
+      result.secuencia_didactica = result.secuencia_didactica || {
+        inicio: "Acoger al grupo y activar conocimientos previos.",
+        desarrollo: "Explorar y participar con mediación pedagógica.",
+        cierre: "Compartir lo realizado y recuperar aprendizajes."
+      };
+      result.preguntas_mediadoras = result.preguntas_mediadoras || [
+        "¿Qué descubriste durante la experiencia?",
+        "¿Cómo llegaste a esa idea?",
+        "¿Qué te gustaría explorar después?"
+      ];
+      result.adecuacion_dua = result.adecuacion_dua || "Ofrecer distintas formas de participar y expresar lo aprendido, ajustando materiales y apoyos.";
+      result.instrumento_evaluacion = result.instrumento_evaluacion || {
+        tipo: "Lista de cotejo",
+        indicadores_logro: indicators.slice(0, 3)
+      };
+      result.instrumento_evaluacion.indicadores_logro = result.instrumento_evaluacion.indicadores_logro || indicators.slice(0, 3);
+      while (result.instrumento_evaluacion.indicadores_logro.length < 3) result.instrumento_evaluacion.indicadores_logro.push("Participa de acuerdo con sus posibilidades.");
+      result.indicadores_evaluacion = result.instrumento_evaluacion.indicadores_logro;
+      return { ...plan, planificacion: result };
+    }
+
+    function renderPlan(plan) {
+      currentPlan = normalizePlan(plan);
+      plan = currentPlan;
+      byId("emptyState").classList.add("hidden");
+      byId("resultado").classList.remove("hidden");
+      byId("resAmbito").textContent = plan.planificacion.ambito_principal;
+      byId("resNucleo").textContent = plan.planificacion.nucleo_principal;
+      byId("resOa").textContent = plan.planificacion.oa_principal;
+      byId("resOat").textContent = plan.planificacion.oat_transversal;
+      byId("resEid").textContent = plan.planificacion.estandar_eid;
+      byId("resNombre").textContent = plan.planificacion.nombre_experiencia;
+      byId("resInicio").textContent = plan.planificacion.secuencia_didactica.inicio;
+      byId("resDesarrollo").textContent = plan.planificacion.secuencia_didactica.desarrollo;
+      byId("resCierre").textContent = plan.planificacion.secuencia_didactica.cierre;
+      byId("resDua").textContent = plan.planificacion.adecuacion_dua;
+      byId("resInstrumentoTipo").textContent = plan.planificacion.instrumento_evaluacion.tipo;
+      byId("resIndicadores").replaceChildren();
+      plan.planificacion.indicadores_evaluacion.forEach((indicador) => {
+        const item = element("li", "", indicador);
+        item.dataset.editArray = "indicadores";
+        byId("resIndicadores").appendChild(item);
+      });
+      byId("resPreguntas").replaceChildren();
+      plan.planificacion.preguntas_mediadoras.forEach((pregunta) => {
+        const item = element("li", "", pregunta);
+        item.dataset.editArray = "preguntas";
+        byId("resPreguntas").appendChild(item);
+      });
+      byId("resLogros").replaceChildren();
+      plan.planificacion.instrumento_evaluacion.indicadores_logro.forEach((indicador) => {
+        const item = element("li", "", indicador);
+        item.dataset.editArray = "logros";
+        byId("resLogros").appendChild(item);
+      });
+      const meta = [
+        plan.establecimiento,
+        plan.educadora,
+        nivelLabels[plan.nivel] || plan.nivel,
+        plan.fecha,
+        plan.tipo_experiencia,
+        plan.numero_ninos ? `${plan.numero_ninos} niños/as` : "",
+        plan.duracion,
+        plan.materiales
+      ].filter(Boolean).join(" · ");
+      byId("resultMeta").textContent = meta;
+      byId("printMeta").textContent = meta;
+      byId("printActivity").textContent = `Experiencia propuesta: ${plan.actividad}`;
+      byId("actionMessage").classList.add("hidden");
+      setEditing(false);
+    }
+
+    function formPlanData() {
+      return {
+        establecimiento: byId("establecimiento").value.trim(),
+        educadora: byId("educadora").value.trim(),
+        fecha: byId("fecha").value,
+        nivel: byId("nivel").value,
+        numero_ninos: Number(byId("numeroNinos").value || 0),
+        duracion: byId("duracion").value,
+        tipo_experiencia: byId("tipoExperiencia").value,
+        materiales: byId("materiales").value.trim(),
+        enfoque: byId("enfoque").value.trim(),
+        actividad: byId("actividad").value.trim()
+      };
+    }
+
+    async function analizar(event) {
+      event.preventDefault();
+      const actividad = byId("actividad").value.trim();
+      const nivel = byId("nivel").value;
+      const errorBox = byId("error");
+      errorBox.classList.add("hidden");
+      if (!actividad) {
+        errorBox.textContent = "Describe brevemente la experiencia que quieres planificar.";
+        errorBox.classList.remove("hidden");
+        byId("actividad").focus();
+        return;
+      }
+
+      const button = byId("btnAnalizar");
+      button.disabled = true;
+      byId("loading").classList.remove("hidden");
+      byId("resultado").classList.add("hidden");
+      byId("emptyState").classList.add("hidden");
+      try {
+        const response = await fetch("/api/analizar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formPlanData())
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "No se pudo analizar la experiencia.");
+        renderPlan({
+          ...formPlanData(),
+          planificacion: data,
+          creado: new Date().toISOString()
+        });
+      } catch (error) {
+        errorBox.textContent = error.message || "Ocurrió un error al preparar tu propuesta.";
+        errorBox.classList.remove("hidden");
+        byId("emptyState").classList.remove("hidden");
+      } finally {
+        button.disabled = false;
+        byId("loading").classList.add("hidden");
+      }
+    }
+
+    byId("formPlan").addEventListener("submit", analizar);
+    byId("actividad").addEventListener("input", (event) => {
+      byId("charCount").textContent = event.target.value.length;
+    });
+    document.querySelectorAll(".example-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        byId("actividad").value = button.dataset.example;
+        byId("charCount").textContent = button.dataset.example.length;
+        byId("actividad").focus();
+      });
+    });
+
+    function fillForm(plan) {
+      byId("nivel").value = plan.nivel || "transicion";
+      byId("duracion").value = plan.duracion || "30 minutos";
+      byId("materiales").value = plan.materiales || "";
+      byId("establecimiento").value = plan.establecimiento || "";
+      byId("educadora").value = plan.educadora || "Elizabeth";
+      byId("fecha").value = plan.fecha || "";
+      byId("numeroNinos").value = plan.numero_ninos || "";
+      byId("tipoExperiencia").value = plan.tipo_experiencia || "Variable";
+      byId("enfoque").value = plan.enfoque || "";
+      byId("actividad").value = plan.actividad || "";
+      byId("charCount").textContent = (plan.actividad || "").length;
+    }
+
+    function collectEditedText() {
+      if (!currentPlan) return;
+      const output = currentPlan.planificacion;
+      output.ambito_principal = byId("resAmbito").textContent.trim();
+      output.nucleo_principal = byId("resNucleo").textContent.trim();
+      output.oa_principal = byId("resOa").textContent.trim();
+      output.oat_transversal = byId("resOat").textContent.trim();
+      output.estandar_eid = byId("resEid").textContent.trim();
+      output.nombre_experiencia = byId("resNombre").textContent.trim();
+      output.secuencia_didactica = {
+        inicio: byId("resInicio").textContent.trim(),
+        desarrollo: byId("resDesarrollo").textContent.trim(),
+        cierre: byId("resCierre").textContent.trim()
+      };
+      output.adecuacion_dua = byId("resDua").textContent.trim();
+      output.instrumento_evaluacion.tipo = byId("resInstrumentoTipo").textContent.trim();
+      output.preguntas_mediadoras = [...byId("resPreguntas").querySelectorAll("[data-edit-array]")].map((item) => item.textContent.trim());
+      output.instrumento_evaluacion.indicadores_logro = [...byId("resLogros").querySelectorAll("[data-edit-array]")].map((item) => item.textContent.trim());
+      output.indicadores_evaluacion = [...byId("resIndicadores").querySelectorAll("[data-edit-array]")].map((item) => item.textContent.trim());
+    }
+
+    function setEditing(enabled) {
+      editingResult = enabled;
+      document.querySelectorAll("#resultado [data-edit-key], #resultado [data-edit-array]").forEach((node) => {
+        node.contentEditable = String(enabled);
+        node.classList.toggle("rounded", enabled);
+        node.classList.toggle("outline", enabled);
+        node.classList.toggle("outline-2", enabled);
+        node.classList.toggle("outline-amber-400", enabled);
+        node.classList.toggle("bg-white", enabled);
+      });
+      byId("btnEditar").classList.toggle("hidden", enabled);
+      byId("btnGuardarEdicion").classList.toggle("hidden", !enabled);
+      byId("btnCancelarEdicion").classList.toggle("hidden", !enabled);
+    }
+
+    byId("btnEditar").addEventListener("click", () => {
+      if (!currentPlan) return;
+      editingSnapshot = JSON.parse(JSON.stringify(currentPlan));
+      setEditing(true);
+      showToast("Edita directamente los textos de la ficha y aplica los cambios.", false);
+    });
+    byId("btnGuardarEdicion").addEventListener("click", () => {
+      collectEditedText();
+      setEditing(false);
+      syncFormIntoPlan();
+      renderPlan(currentPlan);
+      showToast("Edición aplicada; Word y Excel usarán esta versión.", false);
+    });
+    byId("btnCancelarEdicion").addEventListener("click", () => {
+      const snapshot = editingSnapshot;
+      setEditing(false);
+      renderPlan(snapshot);
+      showToast("Se descartaron los cambios de texto.", false);
+    });
+
+    function syncFormIntoPlan() {
+      if (!currentPlan) return;
+      Object.assign(currentPlan, formPlanData());
+    }
+
+    function preparePlanForAction() {
+      if (editingResult) {
+        collectEditedText();
+        setEditing(false);
+      }
+      syncFormIntoPlan();
+      return normalizePlan(currentPlan);
+    }
+
+    byId("btnGuardar").addEventListener("click", () => {
+      if (!currentPlan) return;
+      try {
+        currentPlan = preparePlanForAction();
+        const history = readHistory();
+        history.unshift({ ...currentPlan, id: `${Date.now()}-${Math.random().toString(16).slice(2)}` });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 50)));
+        updateHistoryCount();
+        renderWeekly();
+        showToast("Planificación guardada en este dispositivo.", false);
+      } catch (error) {
+        setActionMessage(error.message, true);
+        showToast(error.message, true);
+      }
+    });
+
+    async function exportPlan(url, filename, buttonId, successMessage) {
+      if (!currentPlan) return;
+      const button = byId(buttonId);
+      button.disabled = true;
+      try {
+        const plan = preparePlanForAction();
+        showToast("Preparando el archivo para descargar…", false);
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(plan)
+        });
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.detail || "No se pudo generar el archivo.");
+        }
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+        showToast(successMessage, false);
+      } catch (error) {
+        setActionMessage(error.message, true);
+        showToast(error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    byId("btnWord").addEventListener("click", () => exportPlan(
+      "/api/exportar-word",
+      "planificacion-parvularia.docx",
+      "btnWord",
+      "Ficha Word descargada."
+    ));
+    byId("btnExcel").addEventListener("click", () => exportPlan(
+      "/api/exportar-excel",
+      "lista-evaluacion-parvularia.xlsx",
+      "btnExcel",
+      "Instrumento Excel descargado."
+    ));
+
+    byId("btnImprimir").addEventListener("click", () => window.print());
+    byId("btnCopiar").addEventListener("click", async () => {
+      if (!currentPlan) return;
+      try {
+        const indicadores = currentPlan.planificacion.instrumento_evaluacion.indicadores_logro;
+        await navigator.clipboard.writeText(indicadores.join("\n"));
+        showToast("Indicadores copiados al portapapeles.", false);
+      } catch (error) {
+        showToast("No fue posible acceder al portapapeles. Copia los indicadores manualmente.", true);
+      }
+    });
+
+    function updateHistoryCount() {
+      try {
+        byId("historyCount").textContent = readHistory().length;
+      } catch (error) {
+        byId("historyCount").textContent = "!";
+      }
+    }
+
+    function currentIsoWeek() {
+      const date = new Date();
+      const day = date.getDay() || 7;
+      date.setDate(date.getDate() + 4 - day);
+      const yearStart = new Date(date.getFullYear(), 0, 1);
+      const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+      return `${date.getFullYear()}-W${String(week).padStart(2, "0")}`;
+    }
+
+    function readWeekPlans() {
+      const parsed = JSON.parse(localStorage.getItem(WEEK_STORAGE_KEY) || "{}");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("La agenda semanal guardada no tiene un formato válido.");
+      return parsed;
+    }
+
+    function renderWeekly() {
+      const daysContainer = byId("weekDays");
+      if (!daysContainer) return;
+      if (!byId("weekSelector").value) byId("weekSelector").value = currentIsoWeek();
+      daysContainer.replaceChildren();
+      try {
+        const history = readHistory();
+        const savedWeeks = readWeekPlans();
+        const weekKey = byId("weekSelector").value;
+        const assignments = savedWeeks[weekKey] || {};
+        const planById = new Map(history.map((plan, index) => [plan.id || `saved-${index}`, normalizePlan(plan)]));
+        const selectedPlans = [];
+
+        WEEKDAYS.forEach((day, index) => {
+          const dayKey = `day-${index}`;
+          const card = element("article", "rounded-2xl border border-slate-200 bg-[#fcfcf9] p-4");
+          card.appendChild(element("p", "text-xs font-extrabold uppercase tracking-wider text-emerald-800", day));
+          const select = element("select", "focus-ring mt-3 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm");
+          select.setAttribute("aria-label", `Planificación para ${day}`);
+          const emptyOption = element("option", "", "Seleccionar planificación…");
+          emptyOption.value = "";
+          select.appendChild(emptyOption);
+          history.forEach((plan, historyIndex) => {
+            const id = plan.id || `saved-${historyIndex}`;
+            const normalized = normalizePlan(plan);
+            const option = element("option", "", normalized.planificacion.nombre_experiencia);
+            option.value = id;
+            select.appendChild(option);
+          });
+          select.value = assignments[dayKey] || "";
+          const summary = element("p", "mt-3 min-h-12 text-xs leading-5 text-slate-500", "Aún no hay una experiencia asignada.");
+          if (select.value && planById.has(select.value)) {
+            const selectedPlan = planById.get(select.value);
+            summary.textContent = `${selectedPlan.planificacion.ambito_principal} · ${selectedPlan.planificacion.nucleo_principal}`;
+            selectedPlans.push(selectedPlan);
+          }
+          select.addEventListener("change", () => {
+            try {
+              const allWeeks = readWeekPlans();
+              const selectedWeek = allWeeks[weekKey] || {};
+              if (select.value) selectedWeek[dayKey] = select.value;
+              else delete selectedWeek[dayKey];
+              allWeeks[weekKey] = selectedWeek;
+              localStorage.setItem(WEEK_STORAGE_KEY, JSON.stringify(allWeeks));
+              renderWeekly();
+              showToast(`${day}: planificación actualizada.`, false);
+            } catch (error) {
+              showToast(error.message, true);
+            }
+          });
+          card.append(select, summary);
+          daysContainer.appendChild(card);
+        });
+
+        const summary = byId("weekSummary");
+        summary.replaceChildren();
+        if (!selectedPlans.length) {
+          summary.textContent = history.length
+            ? "Asigna planificaciones para ver los ámbitos y núcleos de la semana."
+            : "Guarda una planificación en el historial para poder asignarla a un día.";
+          return;
+        }
+        const ambitos = [...new Set(selectedPlans.map((plan) => plan.planificacion.ambito_principal))];
+        const nucleos = [...new Set(selectedPlans.map((plan) => plan.planificacion.nucleo_principal))];
+        summary.appendChild(element("span", "rounded-full bg-white px-3 py-1.5 font-semibold text-emerald-900", `${selectedPlans.length} experiencias asignadas`));
+        ambitos.forEach((ambito) => summary.appendChild(element("span", "rounded-full bg-emerald-100 px-3 py-1.5 font-semibold text-emerald-900", ambito)));
+        nucleos.forEach((nucleo) => summary.appendChild(element("span", "rounded-full bg-amber-100 px-3 py-1.5 font-semibold text-amber-950", nucleo)));
+      } catch (error) {
+        byId("weekSummary").textContent = error.message;
+      }
+    }
+
+    function element(tag, classes, text) {
+      const node = document.createElement(tag);
+      if (classes) node.className = classes;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    async function downloadSavedPlan(plan, kind) {
+      const excel = kind === "excel";
+      await exportSavedPlan(plan, excel ? "/api/exportar-excel" : "/api/exportar-word", excel ? "lista-evaluacion-parvularia.xlsx" : "planificacion-parvularia.docx");
+      showToast(excel ? "Instrumento Excel descargado." : "Ficha Word descargada.", false);
+    }
+
+    async function exportSavedPlan(plan, endpoint, filename) {
+      const normalized = normalizePlan(plan);
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(normalized)
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.detail || "No se pudo descargar la planificación.");
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = element("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderHistory() {
+      const list = byId("historyList");
+      list.replaceChildren();
+      try {
+        const history = readHistory();
+        byId("historyEmpty").classList.toggle("hidden", history.length > 0);
+        byId("historyCount").textContent = history.length;
+        history.forEach((plan, index) => {
+          const card = element("article", "rounded-2xl border border-slate-200 bg-[#fcfcf9] p-4");
+          plan = normalizePlan(plan);
+          const heading = element("h3", "font-bold leading-5 text-slate-800", plan.planificacion.nombre_experiencia || plan.planificacion.nucleo_principal || "Planificación");
+          const date = plan.creado ? new Date(plan.creado).toLocaleDateString("es-CL") : "";
+          const detail = element("p", "mt-1 line-clamp-2 text-sm leading-5 text-slate-600", plan.actividad);
+          const meta = element("p", "mt-2 text-xs font-semibold text-emerald-800", `${nivelLabels[plan.nivel] || plan.nivel} · ${plan.duracion} · ${date}`);
+          const actions = element("div", "mt-4 flex flex-wrap gap-2");
+          const loadButton = element("button", "rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900", "Ver / cargar");
+          loadButton.type = "button";
+          loadButton.addEventListener("click", () => {
+            fillForm(plan);
+            renderPlan(plan);
+            switchTab("planificador");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          const duplicateButton = element("button", "rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100", "Duplicar y editar");
+          duplicateButton.type = "button";
+          duplicateButton.addEventListener("click", () => {
+            const duplicate = { ...JSON.parse(JSON.stringify(plan)), id: null, creado: new Date().toISOString() };
+            fillForm(duplicate);
+            renderPlan(duplicate);
+            switchTab("planificador");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("Copia lista: ajusta los datos y edita el texto de la propuesta.", false);
+          });
+          const wordButton = element("button", "rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-50", "Descargar Word");
+          wordButton.type = "button";
+          wordButton.addEventListener("click", async () => {
+            try { await downloadSavedPlan(plan, "word"); }
+            catch (error) { showToast(error.message, true); }
+          });
+          const excelButton = element("button", "rounded-lg border border-teal-200 bg-white px-3 py-2 text-xs font-bold text-teal-900 hover:bg-teal-50", "Descargar Excel");
+          excelButton.type = "button";
+          excelButton.addEventListener("click", async () => {
+            try { await downloadSavedPlan(plan, "excel"); }
+            catch (error) { showToast(error.message, true); }
+          });
+          const deleteButton = element("button", "rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold text-rose-800 hover:bg-rose-50", "Eliminar");
+          deleteButton.type = "button";
+          deleteButton.addEventListener("click", () => {
+            try {
+              const remaining = readHistory().filter((item, itemIndex) => item.id ? item.id !== plan.id : itemIndex !== index);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+              renderHistory();
+              renderWeekly();
+              showToast("Planificación eliminada del historial.", false);
+            } catch (error) { showToast(error.message, true); }
+          });
+          actions.append(loadButton, duplicateButton, wordButton, excelButton, deleteButton);
+          card.append(heading, detail, meta, actions);
+          list.appendChild(card);
+        });
+      } catch (error) {
+        byId("historyEmpty").classList.remove("hidden");
+        byId("historyEmpty").textContent = error.message;
+      }
+    }
+
+    function addBcepCard(title, code, description, label) {
+      const card = element("article", "rounded-2xl border border-slate-200 bg-[#fcfcf9] p-4");
+      const top = element("div", "flex flex-wrap items-center justify-between gap-2");
+      top.append(element("p", "text-xs font-bold uppercase tracking-wide text-emerald-800", label));
+      if (code) top.append(element("span", "rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-950", code));
+      card.append(top, element("h3", "mt-2 font-bold text-slate-800", title), element("p", "mt-1 text-sm leading-6 text-slate-600", description));
+      byId("bcepResults").appendChild(card);
+    }
+
+    function renderBcep() {
+      if (!bcepData) return;
+      const query = byId("bcepSearch").value.trim().toLocaleLowerCase("es");
+      const selectedLevel = byId("bcepNivel").value;
+      const selectedAmbito = byId("bcepAmbito").value;
+      const results = byId("bcepResults");
+      results.replaceChildren();
+      let count = 0;
+      Object.entries(bcepData.niveles).forEach(([levelKey, level]) => {
+        if (selectedLevel !== "todos" && selectedLevel !== levelKey) return;
+        level.ambitos.forEach((ambito) => {
+          if (selectedAmbito === "eid" || (selectedAmbito !== "todos" && selectedAmbito !== ambito.nombre)) return;
+          ambito.nucleos.forEach((nucleo) => {
+            nucleo.oa.forEach((oa) => {
+              const searchable = `${level.nombre} ${ambito.nombre} ${nucleo.nombre} ${oa.codigo} ${oa.descripcion}`.toLocaleLowerCase("es");
+              if (query && !searchable.includes(query)) return;
+              addBcepCard(`${nucleo.nombre} · ${level.nombre}`, oa.codigo, oa.descripcion, ambito.nombre);
+              count += 1;
+            });
+          });
+        });
+      });
+      if (selectedAmbito === "todos" || selectedAmbito === "eid") {
+        bcepData.estandares_eid.forEach((eid) => {
+          const searchable = `${eid.dimension} ${eid.codigo} ${eid.descripcion} eid estándares indicativos`.toLocaleLowerCase("es");
+          if (query && !searchable.includes(query)) return;
+          addBcepCard(eid.dimension, eid.codigo, eid.descripcion, "Estándar Indicativo de Desempeño");
+          count += 1;
+        });
+      }
+      byId("bcepStatus").textContent = count ? `${count} resultados encontrados.` : "No encontramos coincidencias. Prueba otro término o filtro.";
+    }
+
+    async function loadBcep() {
+      if (bcepData) { renderBcep(); return; }
+      try {
+        const response = await fetch("/api/bcep");
+        if (!response.ok) throw new Error("No se pudo cargar la base curricular.");
+        bcepData = await response.json();
+        renderBcep();
+      } catch (error) {
+        byId("bcepStatus").textContent = `${error.message} Recarga la página para volver a intentarlo.`;
+      }
+    }
+
+    ["bcepSearch", "bcepNivel", "bcepAmbito"].forEach((id) => {
+      byId(id).addEventListener(id === "bcepSearch" ? "input" : "change", renderBcep);
+    });
+    byId("weekSelector").value = currentIsoWeek();
+    byId("weekSelector").addEventListener("change", renderWeekly);
+    const localToday = new Date();
+    localToday.setMinutes(localToday.getMinutes() - localToday.getTimezoneOffset());
+    byId("fecha").value = localToday.toISOString().slice(0, 10);
+    updateHistoryCount();
+    renderWeekly();
+  </script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+{
+  "niveles": {
+    "sala_cuna": {
+      "nombre": "Sala Cuna",
+      "ambitos": [
+        {
+          "nombre": "Desarrollo Personal y Social",
+          "nucleos": [
+            {
+              "nombre": "Identidad y Autonomía",
+              "oa": [
+                {
+                  "codigo": "OAT 1",
+                  "descripcion": "Expresar vocal, gestual o corporalmente distintas necesidades o emociones (alegría, miedo, pena, entre otras)."
+                },
+                {
+                  "codigo": "OAT 4",
+                  "descripcion": "Manifestar sus preferencias por algunas situaciones, objetos y juegos."
+                }
+              ]
+            },
+            {
+              "nombre": "Convivencia y Ciudadanía",
+              "oa": [
+                {
+                  "codigo": "OAT 1",
+                  "descripcion": "Interactuar con pares y adultos significativos (a través de gestos y vocalizaciones, entre otros), en diferentes situaciones y juegos."
+                },
+                {
+                  "codigo": "OAT 5",
+                  "descripcion": "Practicar algunas normas de convivencia, tales como sentarse en su silla para almorzar, saludar, despedirse y colaborar en acciones cotidianas."
+                }
+              ]
+            },
+            {
+              "nombre": "Corporalidad y Movimiento",
+              "oa": [
+                {
+                  "codigo": "OAT 3",
+                  "descripcion": "Manifestar interés y satisfacción al moverse libremente en situaciones cotidianas y lúdicas."
+                },
+                {
+                  "codigo": "OAT 5",
+                  "descripcion": "Adquirir desplazamiento gradual en sus distintas formas (girar, reptar, ponerse de pie, caminar), para disfrutar la ampliación de sus posibilidades de movimiento, exploración y juego."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Comunicación Integral",
+          "nucleos": [
+            {
+              "nombre": "Lenguaje Verbal",
+              "oa": [
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Expresar oralmente sus necesidades e intereses, mediante la combinación de palabras y gestos, el uso de palabra-frase y progresivamente el empleo de frases simples."
+                },
+                {
+                  "codigo": "OA 4",
+                  "descripcion": "Comprender mensajes simples y breves en juegos y situaciones comunicativas cotidianas, respondiendo en forma gestual y corporal."
+                }
+              ]
+            },
+            {
+              "nombre": "Lenguajes Artísticos",
+              "oa": [
+                {
+                  "codigo": "OA 1",
+                  "descripcion": "Manifestar interés por los sonidos, las texturas, los colores y la luminosidad de su entorno, respondiendo a través de diversas formas, tales como balbuceo, gestos, sonrisas, entre otros."
+                },
+                {
+                  "codigo": "OA 5",
+                  "descripcion": "Expresar corporalmente las emociones y sensaciones que le provocan algunas piezas musicales, bailando, cantando e intentando seguir el ritmo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Interacción y Comprensión del Entorno",
+          "nucleos": [
+            {
+              "nombre": "Exploración del Entorno Natural",
+              "oa": [
+                {
+                  "codigo": "OA 1",
+                  "descripcion": "Manifestar curiosidad y asombro por algunos elementos, situaciones y fenómenos que ocurren en su entorno natural cercano, tales como arena, lluvia, viento, entre otros."
+                },
+                {
+                  "codigo": "OA 3",
+                  "descripcion": "Explorar su entorno, observando, manipulando y experimentando con diversos materiales de su interés, tales como: mezclar agua con tierra, recoger hojas o trasvasijar arena, entre otros."
+                }
+              ]
+            },
+            {
+              "nombre": "Comprensión del Entorno Sociocultural",
+              "oa": [
+                {
+                  "codigo": "OA 1",
+                  "descripcion": "Imitar gestos y acciones que realizan personas de su entorno cercano."
+                },
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Identificar algunas actividades habituales que se realizan en su vida cotidiana, tales como preparación de alimentos, rutinas antes de dormir, entre otras."
+                }
+              ]
+            },
+            {
+              "nombre": "Pensamiento Matemático",
+              "oa": [
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Explorar a través de sus experiencias sensoriales y motrices, atributos de los objetos tales como: tamaño, textura y dureza."
+                },
+                {
+                  "codigo": "OA 3",
+                  "descripcion": "Experimentar con los objetos, resolviendo situaciones concretas, tales como alcanzar objetos, apretar botones en aparatos sonoros, entre otros."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "medio": {
+      "nombre": "Nivel Medio",
+      "ambitos": [
+        {
+          "nombre": "Desarrollo Personal y Social",
+          "nucleos": [
+            {
+              "nombre": "Identidad y Autonomía",
+              "oa": [
+                {
+                  "codigo": "OAT 4",
+                  "descripcion": "Manifestar disposición para regular sus emociones y sentimientos, en función de las necesidades propias, de los demás y de algunos acuerdos para el funcionamiento grupal."
+                },
+                {
+                  "codigo": "OAT 9",
+                  "descripcion": "Manifestar progresiva independencia en sus prácticas de alimentación, vigilia y sueño, vestimenta, higiene corporal, bucal y evacuación."
+                }
+              ]
+            },
+            {
+              "nombre": "Convivencia y Ciudadanía",
+              "oa": [
+                {
+                  "codigo": "OAT 1",
+                  "descripcion": "Participar en actividades y juegos grupales con sus pares, conversando, intercambiando pertenencias, cooperando."
+                },
+                {
+                  "codigo": "OAT 6",
+                  "descripcion": "Manifestar disposición para practicar acuerdos de convivencia básica que regulan situaciones cotidianas y juegos."
+                }
+              ]
+            },
+            {
+              "nombre": "Corporalidad y Movimiento",
+              "oa": [
+                {
+                  "codigo": "OAT 5",
+                  "descripcion": "Perfeccionar su coordinación visomotriz fina, a través del uso de diversos objetos, juguetes y utensilios."
+                },
+                {
+                  "codigo": "OAT 7",
+                  "descripcion": "Resolver desafíos prácticos en situaciones cotidianas y juegos, incorporando mayor precisión y coordinación en la realización de posturas, movimientos y desplazamientos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Comunicación Integral",
+          "nucleos": [
+            {
+              "nombre": "Lenguaje Verbal",
+              "oa": [
+                {
+                  "codigo": "OA 4",
+                  "descripcion": "Incorporar progresivamente nuevas palabras, al comunicar oralmente temas variados de su interés e información básica, en distintas situaciones cotidianas."
+                },
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Comprender a partir de la escucha atenta, contenidos explícitos de textos literarios y no literarios, reconociendo ideas centrales, señalando preferencias, realizando sencillas descripciones y preguntando sobre el contenido."
+                }
+              ]
+            },
+            {
+              "nombre": "Lenguajes Artísticos",
+              "oa": [
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Expresar sus preferencias, sensaciones y emociones relacionadas con diferentes recursos expresivos que se encuentran en sencillas obras visuales (colorido, formas), musicales (fuente, intensidad del sonido) o escénicas (desplazamiento, vestimenta, carácter expresivo)."
+                },
+                {
+                  "codigo": "OA 5",
+                  "descripcion": "Expresar emociones, ideas y experiencias por medio de la plástica experimentando con recursos pictóricos, gráficos y de modelado."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Interacción y Comprensión del Entorno",
+          "nucleos": [
+            {
+              "nombre": "Exploración del Entorno Natural",
+              "oa": [
+                {
+                  "codigo": "OA 3",
+                  "descripcion": "Descubrir que el sol es fuente de luz y calor para el planeta, a través de experiencias directas o TICs."
+                },
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Colaborar en situaciones cotidianas, en acciones que contribuyen al desarrollo de ambientes sostenibles, tales como cerrar las llaves de agua, apagar aparatos eléctricos, entre otras."
+                }
+              ]
+            },
+            {
+              "nombre": "Comprensión del Entorno Sociocultural",
+              "oa": [
+                {
+                  "codigo": "OA 5",
+                  "descripcion": "Identificar instituciones significativas de su entorno, describiendo actividades y rutinas representativas que en ellas se realizan."
+                },
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Identificar algunas normas de protección y seguridad de su entorno cotidiano referidas a alimentación, tránsito y sismos, y otras pertinentes a su contexto geográfico."
+                }
+              ]
+            },
+            {
+              "nombre": "Pensamiento Matemático",
+              "oa": [
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Experimentar con diversos objetos, estableciendo relaciones al clasificar por dos atributos a la vez (forma, color, entre otros) y seriar por altura o longitud."
+                },
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Emplear progresivamente los números, para contar, identificar, cuantificar y comparar cantidades, hasta el 10, e indicar orden o posición de algunos elementos en situaciones cotidianas o juegos."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "transicion": {
+      "nombre": "Nivel Transición",
+      "ambitos": [
+        {
+          "nombre": "Desarrollo Personal y Social",
+          "nucleos": [
+            {
+              "nombre": "Identidad y Autonomía",
+              "oa": [
+                {
+                  "codigo": "OAT 4",
+                  "descripcion": "Expresar sus emociones y sentimientos autorregulándose en función de las necesidades propias, de los demás y las normas de funcionamiento grupal."
+                },
+                {
+                  "codigo": "OAT 9",
+                  "descripcion": "Cuidar su bienestar personal, llevando a cabo sus prácticas de higiene, alimentación y vestuario, con independencia y progresiva responsabilidad."
+                }
+              ]
+            },
+            {
+              "nombre": "Convivencia y Ciudadanía",
+              "oa": [
+                {
+                  "codigo": "OAT 1",
+                  "descripcion": "Participar en actividades y juegos colaborativos, planificando, acordando estrategias para un propósito común y asumiendo progresivamente responsabilidades."
+                },
+                {
+                  "codigo": "OAT 6",
+                  "descripcion": "Respetar normas y acuerdos creados colaborativamente con pares y adultos, para el bienestar del grupo."
+                }
+              ]
+            },
+            {
+              "nombre": "Corporalidad y Movimiento",
+              "oa": [
+                {
+                  "codigo": "OAT 6",
+                  "descripcion": "Coordinar con precisión y eficiencia sus habilidades psicomotrices finas en función de sus intereses de exploración y juego."
+                },
+                {
+                  "codigo": "OAT 7",
+                  "descripcion": "Resolver desafíos prácticos manteniendo control, equilibrio y coordinación al combinar diversos movimientos, posturas y desplazamientos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Comunicación Integral",
+          "nucleos": [
+            {
+              "nombre": "Lenguaje Verbal",
+              "oa": [
+                {
+                  "codigo": "OA 4",
+                  "descripcion": "Comunicar oralmente temas de su interés, empleando un vocabulario variado e incorporando palabras nuevas y pertinentes."
+                },
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Comprender contenidos explícitos de textos literarios y no literarios, a partir de la escucha atenta, describiendo información y realizando progresivamente inferencias y predicciones."
+                }
+              ]
+            },
+            {
+              "nombre": "Lenguajes Artísticos",
+              "oa": [
+                {
+                  "codigo": "OA 5",
+                  "descripcion": "Representar plásticamente emociones, ideas, experiencias e intereses, a través de líneas, formas, colores, texturas, con recursos y soportes en plano y volumen."
+                },
+                {
+                  "codigo": "OA 7",
+                  "descripcion": "Representar a través del dibujo, sus ideas, intereses y experiencias, incorporando detalles a las figuras humanas y a objetos de su entorno, ubicándolos en parámetros básicos de organización espacial."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "nombre": "Interacción y Comprensión del Entorno",
+          "nucleos": [
+            {
+              "nombre": "Exploración del Entorno Natural",
+              "oa": [
+                {
+                  "codigo": "OA 2",
+                  "descripcion": "Formular conjeturas y predicciones acerca de las causas o consecuencias de fenómenos naturales que observa, a partir de sus conocimientos y experiencias previas."
+                },
+                {
+                  "codigo": "OA 8",
+                  "descripcion": "Practicar algunas acciones cotidianas, que contribuyen al cuidado de ambientes sostenibles, tales como manejo de desechos en paseos al aire libre, separación de residuos, utilizar envases o papeles, plantar flores o árboles."
+                }
+              ]
+            },
+            {
+              "nombre": "Comprensión del Entorno Sociocultural",
+              "oa": [
+                {
+                  "codigo": "OA 5",
+                  "descripcion": "Comunicar algunos relatos sociales sobre hechos significativos del pasado de su comunidad y país, apoyándose en recursos tales como fotografías, videos, utensilios u objetos representativos."
+                },
+                {
+                  "codigo": "OA 7",
+                  "descripcion": "Reconocer la importancia del servicio que prestan instituciones, organizaciones, lugares y obras de interés patrimonial, cultural y social de su comunidad."
+                }
+              ]
+            },
+            {
+              "nombre": "Pensamiento Matemático",
+              "oa": [
+                {
+                  "codigo": "OA 6",
+                  "descripcion": "Emplear los números, para contar, identificar, cuantificar y comparar cantidades hasta el 20 e indicar orden o posición de algunos elementos en situaciones cotidianas o juegos."
+                },
+                {
+                  "codigo": "OA 8",
+                  "descripcion": "Resolver problemas simples de manera concreta y pictórica agregando o quitando hasta 10 elementos, comunicando las acciones llevadas a cabo."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "estandares_eid": [
+    {
+      "dimension": "Gestión Pedagógica",
+      "codigo": "EID 6.1",
+      "descripcion": "El equipo directivo y el pedagógico desarrollan las planificaciones de acuerdo con las Bases Curriculares de la Educación Parvularia, el Marco para la Buena Enseñanza y el Proyecto Educativo Institucional del centro educativo."
+    },
+    {
+      "dimension": "Liderazgo",
+      "codigo": "EID 2.1",
+      "descripcion": "El director o la directora genera un ambiente de trabajo colaborativo y comprometido con el desarrollo y el aprendizaje de todos los párvulos del centro educativo."
+    },
+    {
+      "dimension": "Liderazgo",
+      "codigo": "EID 2.2",
+      "descripcion": "El sostenedor y el equipo directivo orientan y monitorean la gestión de los procesos requeridos para el funcionamiento efectivo del centro educativo."
+    },
+    {
+      "dimension": "Convivencia (Bienestar Integral)",
+      "codigo": "EID 9.1",
+      "descripcion": "El equipo directivo y el pedagógico promueven el buen trato mediante interacciones respetuosas, afectuosas, sensibles e inclusivas con los niños y las niñas."
+    },
+    {
+      "dimension": "Gestión de Recursos",
+      "codigo": "EID 11.1",
+      "descripcion": "El sostenedor y el director o la directora se aseguran de mantener en condiciones adecuadas la infraestructura y el equipamiento del centro educativo para favorecer los procesos de enseñanza-aprendizaje de los párvulos."
+    },
+    {
+      "dimension": "Gestión de Recursos",
+      "codigo": "EID 12.1",
+      "descripcion": "El sostenedor y el equipo directivo gestionan la provisión de recursos didácticos suficientes y de calidad, disponibles para el uso del equipo pedagógico y de los párvulos."
+    }
+  ]
+}
